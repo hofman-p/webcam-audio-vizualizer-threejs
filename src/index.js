@@ -60,33 +60,23 @@ const initUserCamera = async (options) => {
 
 const createParticles = () => {
   const imageData = getImageDataFromCamera();
-  const geometry = new THREE.Geometry();
-  // const geometry = new THREE.BufferGeometry(); // https://threejs.org/docs/#api/en/core/BufferGeometry
-  geometry.morphAttributes = {};  // This is necessary to avoid error.
+  // One point per camera pixel, laid out flat. The draw loop then moves each one along z.
+  // https://threejs.org/docs/#api/en/core/BufferGeometry
+  const positions = new Float32Array(imageData.width * imageData.height * 3);
+  for (let y = 0; y < imageData.height; y++) {
+    for (let x = 0; x < imageData.width; x++) {
+      const i = (y * imageData.width + x) * 3;
+      positions[i] = x - imageData.width / 2;
+      positions[i + 1] = -y + imageData.height / 2;
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({ // https://threejs.org/docs/#api/en/materials/PointsMaterial
     size: 1,
     color: 0xff3b6c,
     sizeAttenuation: false
   });
-  // const vertices = [];
-  for (let y = 0; y < imageData.height; y++) {
-    for (let x = 0; x < imageData.width; x++) {
-      // const vertex = [
-      //   x - imageData.width / 2,
-      //   -y + imageData.height / 2,
-      //   0
-      // ];
-      // geometry.groups.push(vertex);
-      // TO CHECK: https://stackoverflow.com/questions/66874065/three-js-r125-buffergeometry-vertices-does-not-exist
-      const vertex = new THREE.Vector3(
-        x - imageData.width / 2,
-        -y + imageData.height / 2,
-        0
-      );
-      geometry.vertices.push(vertex);
-    }
-  }
-  // geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   particles = new THREE.Points(geometry, material);
   scene.add(particles);
 };
@@ -170,13 +160,10 @@ const draw = (t) => {
     const density = 2;
     const useCache = parseInt(t) % 2 === 0;  // To reduce CPU usage.
     const imageData = getImageDataFromCamera(useCache);
-    for (let i = 0, length = particles.geometry.vertices.length; i < length; i++) {
-      // for (let i = 0, length = particles.geometry.groups.length; i < length; i++) {
-      const particle = particles.geometry.vertices[i];
-      // const particle = particles.geometry.groups[i];
+    const position = particles.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
       if (i % density !== 0) {
-        particle.z = 10000;
-        // particle[i + 2] = 10000;
+        position.setZ(i, 10000);
         continue;
       }
       let index = i * 4;
@@ -184,23 +171,17 @@ const draw = (t) => {
       let threshold = 300;
       if (gray < threshold) {
         if (gray < threshold / 3) {
-          particle.z = gray * r * 5;
-          // particle[index + 2] = gray * r * 5;
-
+          position.setZ(i, gray * r * 5);
         } else if (gray < threshold / 2) {
-          particle.z = gray * g * 5;
-          // particle[index + 2] = gray * g * 5;
-
+          position.setZ(i, gray * g * 5);
         } else {
-          particle.z = gray * b * 5;
-          // particle[index + 2] = gray * b * 5;
+          position.setZ(i, gray * b * 5);
         }
       } else {
-        particle.z = 10000;
-        // particle[index + 2] = 10000;
+        position.setZ(i, 10000);
       }
     }
-    particles.geometry.verticesNeedUpdate = true;
+    position.needsUpdate = true;
   }
   renderer.render(scene, camera);
 

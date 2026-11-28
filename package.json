@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Fun project to play with camera stream, audio magnitude distorsion using Three.js library",
   "dependencies": {
-    "three": "0.124.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "vite": "^8.4.0"
