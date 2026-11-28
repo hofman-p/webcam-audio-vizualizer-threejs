@@ -1,5 +1,47 @@
 body {
     margin: 0;
+    background: black;
+    font-family: "Roboto", sans-serif;
+}
+.start {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+    color: white;
+    background: black;
+}
+.start h1 {
+    margin: 0;
+    font-size: 32px;
+}
+.start p {
+    margin: 0;
+    color: #aaa;
+    line-height: 1.5;
+}
+.start button {
+    margin-top: 8px;
+    padding: 12px 40px;
+    font: inherit;
+    font-size: 18px;
+    color: white;
+    background: #ff3b6c;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.start button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.start-error {
+    color: #ff3b6c !important;
 }
 .hidden {
     display: none;

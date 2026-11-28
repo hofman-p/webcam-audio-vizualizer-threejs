@@ -16,7 +16,13 @@
 <body>
   <main>
     <div id="content">
-      <video id="video" class="hidden" autoplay></video>
+      <video id="video" class="hidden" autoplay playsinline></video>
+    </div>
+    <div id="start" class="start">
+      <h1>Webcam Audio Visualizer</h1>
+      <p>Your camera feed, turned into particles that move with the music.<br />Allow the camera and turn the sound on.</p>
+      <button id="start-button" type="button">Start</button>
+      <p id="start-error" class="start-error hidden">Camera access was refused or no camera was found.</p>
     </div>
   </main>
   <script type="module" src="/src/index.js"></script>

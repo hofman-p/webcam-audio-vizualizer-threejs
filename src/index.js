@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 const video = document.getElementById("video");
 const canvas = document.createElement("canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { willReadFrequently: true }); // Read on every frame.
 
 let width = window.innerWidth;
 let height = window.innerHeight;
@@ -199,13 +199,28 @@ const onResize = () => {
   camera.updateProjectionMatrix();
 }
 
+// Browsers only allow sound (and it is nicer to ask for the camera) after a click.
+const start = document.getElementById("start");
+const startButton = document.getElementById("start-button");
+const startError = document.getElementById("start-error");
+
+startButton.addEventListener("click", async (event) => {
+  event.stopPropagation(); // Otherwise the body click below would pause the music right away.
+  startButton.disabled = true;
+  startError.classList.add("hidden");
+  try {
+    await initUserCamera(options);
+    initAudio();
+    start.classList.add("hidden");
+  } catch (e) {
+    startError.classList.remove("hidden");
+    startButton.disabled = false;
+  }
+});
+
 initThreeScene();
 initThreeCamera();
 onResize();
-(async () => {
-  await initUserCamera(options);
-})();
-initAudio();
 draw();
 
 window.addEventListener("resize", onResize);
