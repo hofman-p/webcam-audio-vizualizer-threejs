@@ -9,14 +9,16 @@ Fun project to play with camera stream, audio magnitude distorsion using Three.j
 
 ## What you need first
 You need to have installed or own:
-* Node.js
+* Node.js 20+
 * A camera
 
 ## How to start
 1. With the help of your terminal, type `npm i`
-2. Then `npm start` for development build
-3. Visit http://localhost:1234 to see !
+2. Then `npm run dev` for development
+3. Visit http://localhost:5173, click **Start** and allow the camera
 
-You can use `npm build` for production build.
+Click anywhere to pause or resume the music.
+
+You can use `npm run build` for production build (output in `dist/`).
 
 Have fun !
